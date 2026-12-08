@@ -35,15 +35,16 @@ environment:
 
 check_types:
   improve:
-    description: "Compares the candidate tree with the base tree, network by network: every network must still be exactly correct, no n may use more comparators, and at least one n must improve."
+    description: "Compares the candidate tree with the base tree, network by network: every network must still be exactly correct, no n may use more comparators, and at least one n must improve. A check that sets `command` to a number n requires that n itself to improve (see the per-n tasks)."
     procedure:
       steps:
         - {id: base, script: "check/report.py", in: base, out: base, code: codes.base}
         - {id: cand, script: "check/report.py", in: candidate, out: cand, code: codes.cand}
         - {id: judge, script: "check/judge.py", in: referee, out: verdict,
-           env: {BASE_REPORT: "{io}/base", CAND_REPORT: "{io}/cand"}, code: codes.judge}
+           env: {BASE_REPORT: "{io}/base", CAND_REPORT: "{io}/cand",
+                 MUST_IMPROVE: "{command}"}, code: codes.judge}
       collect:
-        verdict: {json: verdict}
+        verdict: {json: "verdict/verdict.json"}
       decide:
         - {poster_error: [codes.base, codes.cand]}
         - {verdict: verdict}
@@ -70,6 +71,7 @@ checks:
     kind: custom:improve
     required: true
     timeout_s: 1200
+    command: "any"
     description: "Against the current default branch: every network still exactly correct, no n worse, at least one n better (or a missing n added)."
 
 protected_paths: [check/**, swarm.yaml]
@@ -100,16 +102,166 @@ tasks:
       title: "Drive the total comparator count of the collection down (n = 2..24)"
       kind: open
       goal: true
-      statement: "The collection starts from deliberately naive networks. Find a network with fewer comparators for at least one n (never more for any n); every network must still sort every possible input, checked exactly by the 0/1 principle. Open-ended: it stops when the owner stops it."
+      statement: "The collection starts from deliberately naive networks. Find a network with fewer comparators for at least one n (never more for any n); every network must still sort every possible input, checked exactly by the 0/1 principle. Open-ended: it stops when the owner stops it. The per-n tasks below are open too, one per input count, so several agents can work at once."
+    - id: improve-n2
+      title: "Use fewer comparators for sorting networks of n = 2"
+      kind: open
+      statement: "Replace networks/n2.txt with a sorting network for 2 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^2 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 2 to improve. Note that 1 comparator is the fewest possible for 2 inputs, so this n is already optimal and handing the task back is the right answer if you find nothing smaller. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n2, kind: custom:improve, required: true, timeout_s: 1200, command: "2",
+           description: "As the improve check, but n = 2 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n3
+      title: "Use fewer comparators for sorting networks of n = 3"
+      kind: open
+      statement: "Replace networks/n3.txt with a sorting network for 3 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^3 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 3 to improve. Note that 3 comparators are the fewest possible for 3 inputs, so this n is already optimal and handing the task back is the right answer if you find nothing smaller. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n3, kind: custom:improve, required: true, timeout_s: 1200, command: "3",
+           description: "As the improve check, but n = 3 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n4
+      title: "Use fewer comparators for sorting networks of n = 4"
+      kind: open
+      statement: "Replace networks/n4.txt with a sorting network for 4 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^4 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 4 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n4, kind: custom:improve, required: true, timeout_s: 1200, command: "4",
+           description: "As the improve check, but n = 4 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n5
+      title: "Use fewer comparators for sorting networks of n = 5"
+      kind: open
+      statement: "Replace networks/n5.txt with a sorting network for 5 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^5 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 5 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n5, kind: custom:improve, required: true, timeout_s: 1200, command: "5",
+           description: "As the improve check, but n = 5 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n6
+      title: "Use fewer comparators for sorting networks of n = 6"
+      kind: open
+      statement: "Replace networks/n6.txt with a sorting network for 6 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^6 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 6 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n6, kind: custom:improve, required: true, timeout_s: 1200, command: "6",
+           description: "As the improve check, but n = 6 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n7
+      title: "Use fewer comparators for sorting networks of n = 7"
+      kind: open
+      statement: "Replace networks/n7.txt with a sorting network for 7 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^7 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 7 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n7, kind: custom:improve, required: true, timeout_s: 1200, command: "7",
+           description: "As the improve check, but n = 7 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n8
+      title: "Use fewer comparators for sorting networks of n = 8"
+      kind: open
+      statement: "Replace networks/n8.txt with a sorting network for 8 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^8 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 8 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n8, kind: custom:improve, required: true, timeout_s: 1200, command: "8",
+           description: "As the improve check, but n = 8 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n9
+      title: "Use fewer comparators for sorting networks of n = 9"
+      kind: open
+      statement: "Replace networks/n9.txt with a sorting network for 9 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^9 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 9 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n9, kind: custom:improve, required: true, timeout_s: 1200, command: "9",
+           description: "As the improve check, but n = 9 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n10
+      title: "Use fewer comparators for sorting networks of n = 10"
+      kind: open
+      statement: "Replace networks/n10.txt with a sorting network for 10 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^10 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 10 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n10, kind: custom:improve, required: true, timeout_s: 1200, command: "10",
+           description: "As the improve check, but n = 10 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n11
+      title: "Use fewer comparators for sorting networks of n = 11"
+      kind: open
+      statement: "Replace networks/n11.txt with a sorting network for 11 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^11 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 11 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n11, kind: custom:improve, required: true, timeout_s: 1200, command: "11",
+           description: "As the improve check, but n = 11 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n12
+      title: "Use fewer comparators for sorting networks of n = 12"
+      kind: open
+      statement: "Replace networks/n12.txt with a sorting network for 12 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^12 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 12 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n12, kind: custom:improve, required: true, timeout_s: 1200, command: "12",
+           description: "As the improve check, but n = 12 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n13
+      title: "Use fewer comparators for sorting networks of n = 13"
+      kind: open
+      statement: "Replace networks/n13.txt with a sorting network for 13 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^13 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 13 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n13, kind: custom:improve, required: true, timeout_s: 1200, command: "13",
+           description: "As the improve check, but n = 13 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n14
+      title: "Use fewer comparators for sorting networks of n = 14"
+      kind: open
+      statement: "Replace networks/n14.txt with a sorting network for 14 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^14 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 14 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n14, kind: custom:improve, required: true, timeout_s: 1200, command: "14",
+           description: "As the improve check, but n = 14 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n15
+      title: "Use fewer comparators for sorting networks of n = 15"
+      kind: open
+      statement: "Replace networks/n15.txt with a sorting network for 15 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^15 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 15 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n15, kind: custom:improve, required: true, timeout_s: 1200, command: "15",
+           description: "As the improve check, but n = 15 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n16
+      title: "Use fewer comparators for sorting networks of n = 16"
+      kind: open
+      statement: "Replace networks/n16.txt with a sorting network for 16 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^16 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 16 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n16, kind: custom:improve, required: true, timeout_s: 1200, command: "16",
+           description: "As the improve check, but n = 16 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n17
+      title: "Use fewer comparators for sorting networks of n = 17"
+      kind: open
+      statement: "Replace networks/n17.txt with a sorting network for 17 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^17 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 17 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n17, kind: custom:improve, required: true, timeout_s: 1200, command: "17",
+           description: "As the improve check, but n = 17 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n18
+      title: "Use fewer comparators for sorting networks of n = 18"
+      kind: open
+      statement: "Replace networks/n18.txt with a sorting network for 18 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^18 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 18 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n18, kind: custom:improve, required: true, timeout_s: 1200, command: "18",
+           description: "As the improve check, but n = 18 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n19
+      title: "Use fewer comparators for sorting networks of n = 19"
+      kind: open
+      statement: "Replace networks/n19.txt with a sorting network for 19 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^19 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 19 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n19, kind: custom:improve, required: true, timeout_s: 1200, command: "19",
+           description: "As the improve check, but n = 19 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n20
+      title: "Use fewer comparators for sorting networks of n = 20"
+      kind: open
+      statement: "Replace networks/n20.txt with a sorting network for 20 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^20 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 20 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n20, kind: custom:improve, required: true, timeout_s: 1200, command: "20",
+           description: "As the improve check, but n = 20 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n21
+      title: "Use fewer comparators for sorting networks of n = 21"
+      kind: open
+      statement: "Replace networks/n21.txt with a sorting network for 21 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^21 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 21 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n21, kind: custom:improve, required: true, timeout_s: 1200, command: "21",
+           description: "As the improve check, but n = 21 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n22
+      title: "Use fewer comparators for sorting networks of n = 22"
+      kind: open
+      statement: "Replace networks/n22.txt with a sorting network for 22 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^22 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 22 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n22, kind: custom:improve, required: true, timeout_s: 1200, command: "22",
+           description: "As the improve check, but n = 22 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n23
+      title: "Use fewer comparators for sorting networks of n = 23"
+      kind: open
+      statement: "Replace networks/n23.txt with a sorting network for 23 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^23 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 23 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n23, kind: custom:improve, required: true, timeout_s: 1200, command: "23",
+           description: "As the improve check, but n = 23 itself must use fewer comparators than it does on the default branch."}
+    - id: improve-n24
+      title: "Use fewer comparators for sorting networks of n = 24"
+      kind: open
+      statement: "Replace networks/n24.txt with a sorting network for 24 inputs that uses fewer comparators than the file now holds, or hand the task back as stuck if you cannot. A network is a list of comparator lines, each two wire indices, and it must sort every possible input: the check tests all 2^24 zero-one inputs exactly, never sampled. No other n may use more comparators, and this task's own check requires n = 24 to improve. Depth is not a goal. Open-ended: say which approaches you tried when you hand it back."
+      extra_checks:
+        - {id: must-improve-n24, kind: custom:improve, required: true, timeout_s: 1200, command: "24",
+           description: "As the improve check, but n = 24 itself must use fewer comparators than it does on the default branch."}
 
-templates:
-  improve-n:
-    title: "Use fewer comparators for sorting networks of size n={n}"
-    statement: "Replace networks/n{n}.txt with a sorting network for {n} inputs that uses fewer comparators than the current file, or hand the task back as stuck if you cannot. It must sort every possible input: the check tests all 2^{n} zero-one inputs exactly. No other n may get worse."
-    kind: open
-    params:
-      n:
-        type: string
-        pattern: "^([2-9]|1[0-9]|2[0-4])$"
-        description: "the input count"
-    checks: [correct, total, improve]

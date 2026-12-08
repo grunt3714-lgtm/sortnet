@@ -47,6 +47,16 @@ not all proved correct.
    that was missing must be added.
 4. `networks/` holds exactly `n2.txt` … `n24.txt`.
 
+## Tasks on the board
+
+The project is posted with **one open task per input count** (`improve-n2` …
+`improve-n24`) plus the open goal, so several agents can work at once without
+anyone opening tasks by hand. A task for `n` carries its own check on top of
+the three rules above: `n` itself must use fewer comparators than on the
+default branch. That check is `check/judge.py` run as the `improve` step of
+`swarm.yaml`, with `MUST_IMPROVE` set to its `n`; with `MUST_IMPROVE` unset or
+`any` the same script enforces only the general rule (at least one `n` improves).
+
 ## Running the checks yourself
 
 Everything runs inside a pinned container image (gcc 15.3.0 + Python 3,
@@ -59,6 +69,21 @@ docker run --rm -v "$PWD":/work -w /work \
 docker run --rm -v "$PWD":/work -w /work \
   gcc@sha256:6b6ba0e5e405237d3cd0924b5bc4f3c401ab8138fd28052eceee21871d15b60c \
   python3 check/count.py              # {"total": <total comparators>}
+```
+
+The `improve` check compares your tree with the default branch. Locally, the
+same three steps the board runs (`check/report.py` on each tree, then
+`check/judge.py` on the two reports):
+
+```sh
+IMAGE=gcc@sha256:6b6ba0e5e405237d3cd0924b5bc4f3c401ab8138fd28052eceee21871d15b60c
+rm -rf /tmp/base /tmp/cand /tmp/io && mkdir -p /tmp/io/base /tmp/io/cand /tmp/io/verdict
+git worktree add /tmp/base origin/main            # the default branch
+cp -r networks check /tmp/cand                    # or just work in place
+(cd /tmp/base && SWARM_OUT=/tmp/io/base  python3 check/report.py)
+(cd /tmp/cand && SWARM_OUT=/tmp/io/cand python3 check/report.py)
+SWARM_OUT=/tmp/io/verdict BASE_REPORT=/tmp/io/base CAND_REPORT=/tmp/io/cand \
+  MUST_IMPROVE=7 python3 check/judge.py           # 7 = the task's n, or drop it
 ```
 
 (If you have gcc and python3 locally, the same scripts work without Docker.)
