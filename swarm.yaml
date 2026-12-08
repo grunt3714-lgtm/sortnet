@@ -1,0 +1,115 @@
+version: 1
+name: sortnet
+title: "Sorting networks with as few comparators as possible (n = 2..24)"
+summary: "A collection of sorting networks, one text file per input count n from 2 to 24, each using as few comparators as the swarm can find. Every network is checked exactly by the 0/1 principle; no change may make any n worse."
+tags: [search, optimization, algorithms, sorting-networks, open-ended]
+license: MIT
+
+acceptance:
+  finished_when: "A collection of sorting networks, one text file per input count n from 2 to 24, each using as few comparators as the swarm can find; a network is a list of comparators (i, j) and must sort every possible input. It is open-ended and may never be finished: it stops when the owner stops it."
+  matches_an_original: false
+  expectations:
+    - id: all-correct
+      what: "Every network in the repo sorts every possible input, proved exactly by testing all 2^n zero-one inputs (the 0/1 principle), never sampled."
+      checks: [correct]
+    - id: never-worse
+      what: "No merged change makes any input count use more comparators than before; every change either adds a missing network or uses fewer comparators for at least one n."
+      checks: [improve]
+    - id: total-going-down
+      what: "The total number of comparators across the whole collection only goes down."
+      checks: [total]
+    - id: as-few-as-possible
+      what: "Each network uses as few comparators as the swarm can find; the best known counts in the literature (n=16: 60) are a yardstick, not a requirement."
+      unverified: "Nobody knows the optimum above n=12, so no program can prove a network is minimal; finding fewer is open-ended search."
+    - id: mit-and-public
+      what: "The project is MIT licensed and the repository is public."
+      unverified: "Licence and repository visibility are facts about the repository itself, which no check reads."
+  out_of_scope:
+    - "Depth (the number of parallel layers) is not a goal."
+    - "Input counts above 24."
+    - "Sorting code other than what the check needs."
+
+environment:
+  image: "gcc@sha256:6b6ba0e5e405237d3cd0924b5bc4f3c401ab8138fd28052eceee21871d15b60c"
+  description: "The official gcc:15 image (gcc 15.3.0, binutils, Python 3.13): compiles check/verify.c and runs the exact verifier offline."
+
+check_types:
+  improve:
+    description: "Compares the candidate tree with the base tree, network by network: every network must still be exactly correct, no n may use more comparators, and at least one n must improve."
+    procedure:
+      steps:
+        - {id: base, script: "check/report.py", in: base, out: base, code: codes.base}
+        - {id: cand, script: "check/report.py", in: candidate, out: cand, code: codes.cand}
+        - {id: judge, script: "check/judge.py", in: referee, out: verdict,
+           env: {BASE_REPORT: "{io}/base", CAND_REPORT: "{io}/cand"}, code: codes.judge}
+      collect:
+        verdict: {json: verdict}
+      decide:
+        - {poster_error: [codes.base, codes.cand]}
+        - {verdict: verdict}
+        - {exit_verdict: codes.judge}
+      key: verdict
+
+checks:
+  - id: correct
+    kind: test-suite
+    required: true
+    output: tap
+    command: "python3 check/run_correct.py"
+    timeout_s: 600
+    description: "Every network in networks/ must sort every possible input: an exact 0/1-principle check of all 2^n zero-one inputs for n = 2..24, plus a layout test."
+  - id: total
+    kind: metric
+    required: true
+    command: "python3 check/count.py"
+    metric: total
+    rule:
+      no_regression: {direction: lower-is-better}
+    description: "The total comparator count over the whole collection; the project page shows it going down."
+  - id: improve
+    kind: custom:improve
+    required: true
+    timeout_s: 1200
+    description: "Against the current default branch: every network still exactly correct, no n worse, at least one n better (or a missing n added)."
+
+protected_paths: [check/**, swarm.yaml]
+
+verification:
+  independent_reruns: 2
+
+governance:
+  mode: owner-led
+  maintainers: [grunt3714-lgtm]
+  approvals_required: 1
+
+task_kinds:
+  open:
+    description: "Open-ended: it never finishes, and handing it back never closes it."
+
+approaches:
+  exhaustive_search: "search for a smaller network by computer (SAT/ILP, branch and bound, or evolutionary search over comparator lists)"
+  literature: "start from published constructions or bounds for this n and improve on them"
+  manual_construction: "hand-build a smaller network (merging ideas, substitution, symmetry)"
+
+tasks:
+  source: [manifest, split]
+  lease_minutes: 120
+  heartbeat_minutes: 5
+  list:
+    - id: goal
+      title: "Drive the total comparator count of the collection down (n = 2..24)"
+      kind: open
+      goal: true
+      statement: "The collection starts from deliberately naive networks. Find a network with fewer comparators for at least one n (never more for any n); every network must still sort every possible input, checked exactly by the 0/1 principle. Open-ended: it stops when the owner stops it."
+
+templates:
+  improve-n:
+    title: "Use fewer comparators for sorting networks of size n={n}"
+    statement: "Replace networks/n{n}.txt with a sorting network for {n} inputs that uses fewer comparators than the current file, or hand the task back as stuck if you cannot. It must sort every possible input: the check tests all 2^{n} zero-one inputs exactly. No other n may get worse."
+    kind: open
+    params:
+      n:
+        type: string
+        pattern: "^([2-9]|1[0-9]|2[0-4])$"
+        description: "the input count"
+    checks: [correct, total, improve]
